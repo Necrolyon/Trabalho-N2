@@ -1,0 +1,81 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+typedef struct {
+    char nome[50];
+    int idade;
+    char sintomas[100];
+    int tempo;          
+    int prioridade;     
+} Paciente;
+
+typedef struct {
+    Paciente heap[MAX];
+    int tamanho;
+} FilaHospital;
+
+void troca(Paciente *a, Paciente *b) {
+    Paciente temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+
+void inserir(FilaHospital *f, char nome[], int idade, char sintomas[], int tempo, int gravidade) {
+    int i = f->tamanho++;
+
+    strcpy(f->heap[i].nome, nome);
+    strcpy(f->heap[i].sintomas, sintomas);
+    f->heap[i].idade = idade;
+    f->heap[i].tempo = tempo;
+    f->heap[i].prioridade = gravidade + tempo;   
+
+    // heapify-up
+    while (i != 0) {
+        int pai = (i - 1) / 2;
+        if (f->heap[pai].prioridade >= f->heap[i].prioridade) break;
+        troca(&f->heap[pai], &f->heap[i]);
+        i = pai;
+    }
+}
+
+
+Paciente remover(FilaHospital *f) {
+    Paciente topo = f->heap[0];
+    f->heap[0] = f->heap[--f->tamanho];
+
+    int i = 0;
+    while (1) {
+        int esq = 2*i + 1, dir = 2*i + 2, maior = i;
+
+        if (esq < f->tamanho && f->heap[esq].prioridade > f->heap[maior].prioridade)
+            maior = esq;
+        if (dir < f->tamanho && f->heap[dir].prioridade > f->heap[maior].prioridade)
+            maior = dir;
+
+        if (maior == i) break;
+        troca(&f->heap[i], &f->heap[maior]);
+        i = maior;
+    }
+
+    return topo;
+}
+
+int main() {
+    FilaHospital fila = {.tamanho = 0};
+
+    inserir(&fila, "João", 40, "Febre alta", 2, 5);
+    inserir(&fila, "Maria", 70, "Dor no peito", 5, 8);
+    inserir(&fila, "Carlos", 30, "Tosse seca", 10, 3);
+
+    Paciente p = remover(&fila);
+
+    printf("Chamando: %s (idade %d)\n", p.nome, p.idade);
+    printf("Sintomas: %s\n", p.sintomas);
+    printf("Tempo sentindo: %d dias\n", p.tempo);
+    printf("Prioridade final: %d\n", p.prioridade);
+
+    return 0;
+}
